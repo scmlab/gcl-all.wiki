@@ -1,0 +1,77 @@
+GCL "load" 的時候會想把
+```
+?
+```
+取代成
+```
+[!
+!]
+```
+
+Server 真正想處理的 source 是取代後的樣子  
+使用者即便當初直接輸入 `[! !]` 在 source 中再 load 也是沒問題的
+
+## Load 的處理方法
+
+曾經 load 有這樣的問題, 流程是:  
+client 發動 load
+server 收到後, handler parse VFS 讀出來的 source  
+發現有 "?" (SpecQM), 於是對 client 發出 edit request  
+在 edit request 的 callback 中會被告知成功失敗  
+但即便被告知成功  
+此時從 VFS 中也讀不出新的被 edit 過的 source  
+因為能更新 VFS 的 didChange 還 queue 著 (見 [[LSP]])
+
+---
+
+於是曾經的解法 1:  
+https://github.com/scmlab/gcl-all/commit/3714e228c7cb965646075320c214131aa9c76fe9  
+在 edit request 的 callback 中看到成功, 就設立 `didChangeShouldReload` flag
+然後在 didChange 的 handler 中如果看到這個 flag  
+則代表有 load 修改過正等待著新的 source  
+於是便會在此用新的 source 來 load  
+這個解法的問題是: load handler 一段, edit request callback 一段, 比較無關中立的 didChange 又一段  
+需要在 state 中修改 flag
+
+---
+
+另一個解法 2:
+在 edit request 的 callback 中看到成功, 就在 server 端自己算一遍新的 source  
+用這個 source 來繼續 load
+這個作法需要多一段模擬編輯的邏輯  
+並且要注意編輯 request 的語意
+
+還沒想通的問題: 用模擬出來的結果 load 之後, 等下 handler 結束後還會收一次 didChange, 會不會又改座標?
+
+---
+
+後來想到解法 3:  
+load handler 不送 edit request  
+而是順著 load request 的 response 中把 edit 們回傳給 client  
+Client 發現需要編輯, 就嘗試 apply  
+如果 apply 成功, client side library 會隱性先送 didChange  
+在成功後再發送一次 load request 就好
+這時 server 就可以從 VFS 中讀到新的 source
+
+問題: 這個作法可以解決 load, 但 refine 可能不行.  
+因為對 load 來說, 不管 `?` 怎麼變成 `[! !]` 的, 甚至是使用者直接輸入 `[! !]` 應該都沒問題.  
+load 不需要變成 `[! !]` 之前的 state.  
+
+但是 refine 如果也要 return edit 再 refine 一次的話,
+要帶哪些資訊才足以打第二次 request 呢?
+
+
+---
+
+
+---
+
+gcl-vscode/node_modules/vscode-languageclient/lib/common/client.js
+
+版本檢查 version check 可在 github 搜尋這個註解
+```
+		// This is some sort of workaround since the version check should be done by VS Code in the Workspace.applyEdit.
+		// However doing it here adds some safety since the server can lag more behind then an extension.
+```
+
+
