@@ -41,15 +41,15 @@ https://github.com/scmlab/gcl-all/commit/3714e228c7cb965646075320c214131aa9c76fe
 這個作法需要多一段模擬編輯的邏輯  
 並且要注意編輯 request 的語意
 
-還沒想通的問題: 用模擬出來的結果 load 之後, 等下 handler 結束後還會收一次 didChange, 會不會又改座標?
-
+還沒想通的問題: 用模擬出來的結果 load 之後, 等下 handler 結束後還會收一次 didChange, 會不會又改座標?  
+可能要像 refine 一樣 +1 ? 就安全了嗎?
 ---
 
 後來想到解法 3:  
 load handler 不送 edit request  
 而是順著 load request 的 response 中把 edit 們回傳給 client  
 Client 發現需要編輯, 就嘗試 apply  
-如果 apply 成功, client side library 會隱性先送 didChange  
+如果 apply 成功, client side library 會自動先送 didChange  
 在成功後再發送一次 load request 就好
 這時 server 就可以從 VFS 中讀到新的 source
 
@@ -60,6 +60,11 @@ load 不需要變成 `[! !]` 之前的 state.
 但是 refine 如果也要 return edit 再 refine 一次的話,
 要帶哪些資訊才足以打第二次 request 呢?
 
+---
+解法 4:  
+類似解法 2, 由 server 發送 edit request, 但是是 custom 的 method, 讓 response 帶 edit 過的 source 回來.
+
+一樣要處理 didChange.
 
 ---
 
