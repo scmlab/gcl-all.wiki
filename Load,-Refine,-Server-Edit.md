@@ -43,6 +43,7 @@ https://github.com/scmlab/gcl-all/commit/3714e228c7cb965646075320c214131aa9c76fe
 
 還沒想通的問題: 用模擬出來的結果 load 之後, 等下 handler 結束後還會收一次 didChange, 會不會又改座標?  
 可能要像 refine 一樣 +1 ? 就安全了嗎?
+
 ---
 
 後來想到解法 3:  
@@ -66,17 +67,16 @@ load 不需要變成 `[! !]` 之前的 state.
 
 一樣要處理 didChange.
 
----
+## 結論
 
+現在改為採用解法 3.
 
----
+由 client side 發動
+- 比較容易理解 (不用考慮 flag / 重複修改座標)
+- 要確保 message 順序也容易
+- 比較容易處理 conflict
 
-gcl-vscode/node_modules/vscode-languageclient/lib/common/client.js
-
-版本檢查 version check 可在 github 搜尋這個註解
-```
-		// This is some sort of workaround since the version check should be done by VS Code in the Workspace.applyEdit.
-		// However doing it here adds some safety since the server can lag more behind then an extension.
-```
+另外的改動是: 除了 ctrl-C + ctrl-L 會 load, 原本 server side 在收到 didOpen didSave 也會呼叫 load.  
+現在改成全部由 client side 發動 load.
 
 
