@@ -79,4 +79,22 @@ load 不需要變成 `[! !]` 之前的 state.
 另外的改動是: 除了 ctrl-C + ctrl-L 會 load, 原本 server side 在收到 didOpen didSave 也會呼叫 load.  
 現在改成全部由 client side 發動 load.
 
+```mermaid
+sequenceDiagram
+      participant C as Client (VSCode)
+      participant S as Server (GCL LSP)
+
+      C->>+S: gcl/reload { filePath }
+      S->>S: parse source, found "?" holes
+      S-->>-C: { status: "needsEdit", edits }
+
+      C->>C: vscode.workspace.applyEdit()
+      C->>S: textDocument/didChange
+      S->>S: update VFS
+      C->>C: sleep 260ms
+
+      C->>+S: gcl/reload { filePath }
+      S->>S: parse source, success
+      S-->>C: gcl/update notification
+      S-->>-C: { status: "done" }```
 
