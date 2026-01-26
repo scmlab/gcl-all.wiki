@@ -96,5 +96,6 @@ sequenceDiagram
       C->>+S: gcl/reload { filePath }
       S->>S: parse source, success
       S-->>C: gcl/update notification
-      S-->>-C: { status: "done" }```
+      S-->>-C: { status: "done" }
+```
 
