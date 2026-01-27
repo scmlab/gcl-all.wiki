@@ -99,3 +99,37 @@ sequenceDiagram
       S-->>-C: { status: "done" }
 ```
 
+## 需要想清楚的
+
+原本的 server 在 request 還沒結束時就發 edit request, 能確保 edit response 先回來, 還是 onDidChange 先送來嗎?
+
+如果 edit response 先回來, load 完, 是不是要防止 onDidChange 二次轉換座標?
+
+如果 onDidChange 先回來, 立 flag 的作法是否就不行了?
+
+會不會 deadlock ?
+
+如果前端使用者剛好瞬間改了檔案呢? edit 會成功嗎?
+
+(還有沒察覺的問題嗎?)
+
+但是 refine 除非想到可以兩階段的作法, 不然這些都還是要弄清楚.
+
+## 結論之後
+
+實作遇到的問題.
+
+採用方案 2, 也就是傳回 edits 讓 client apply 的理由是: 讓 source 都由 client 修改, client 發送 vfs 更新, client 觸發 server 再 load 新 source. 容易確認訊息順序.
+
+相對應的修改是: server 不能在 did open 的 server handler 來 load, 因為那是 notification, 不會收 response.
+
+所以想在 client 的 onDidOpen 呼叫 load().
+
+但是光這樣不夠.
+
+因為 onDidOpen 會在 extension 來得及收之前就發生. 雖然 server 神奇地可能會收到, 但 client 可能不會收到. 所以 client 除了監聽之外還是要自己掃一遍.
+
+https://github.com/microsoft/vscode/issues/1203#issuecomment-164408182
+
+但是 client 的 textDocument/semanticTokens/full request 會很早來, 這時還沒有 load. 如果這樣恐怕要忽視這個錯誤.
+
