@@ -119,7 +119,7 @@ sequenceDiagram
 
 ## 結論之後
 
-實作遇到的問題.
+實作方案 2 遇到的問題.
 
 採用方案 2, 也就是傳回 edits 讓 client apply 的理由是: 讓 source 都由 client 修改, client 發送 vfs 更新, client 觸發 server 再 load 新 source. 容易確認訊息順序.
 
@@ -129,9 +129,13 @@ sequenceDiagram
 
 但是光這樣不夠.
 
-因為 onDidOpen 會在 extension 來得及收之前就發生. 雖然 server 神奇地可能會收到, 但 client 可能不會收到. 所以 client 除了監聽之外還是要自己掃一遍.
+因為預先開好的檔案的 onDidOpen 會在 extension 來得及收之前就發生. 雖然 server 神奇地可能會收到, 但 client 可能不會收到. 所以 client 除了監聽之外還是要自己掃一遍.
 
 https://github.com/microsoft/vscode/issues/1203#issuecomment-164408182
 
 但是 client 的 textDocument/semanticTokens/full request 會很早來, 這時還沒有 load. 如果這樣恐怕要忽視這個錯誤.
+
+雖然我在 client 啟動前就加上了 open 的 listener, 在裡面送 load, 但還是趕不上 semanticTokens.
+
+load 完成還要再提醒 trigger semanticTokens, 不然字的顏色不對.
 
