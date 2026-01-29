@@ -139,3 +139,17 @@ https://github.com/microsoft/vscode/issues/1203#issuecomment-164408182
 
 load 完成還要再提醒 trigger semanticTokens, 不然字的顏色不對.
 
+---
+
+## Refine 與 onDidChange
+
+研究原本的 Refine 如何和 onDidChange 協作
+
+為什麼要協作? 因為 onDidChange 會用 client 送來的 changes 調整 server state.
+
+但是 refine 已經自己用新的 source partially load 了 server state, 應該要避免隨後而來的 onDidChange 對它重複作調整.
+
+怎麼避免呢? 看 version.
+
+
+
