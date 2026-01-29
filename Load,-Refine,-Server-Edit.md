@@ -171,20 +171,13 @@ https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/spe
 
 注意這邊的註解: The number doesn't need to be consecutive.
 
-再看 LSP client 的 code 怎麼處理 server 端送來的 edits: `doHandleApplyWorkspaceEdit`  
+
+看 LSP client 的 code 怎麼處理 server 端送來的 edits: `doHandleApplyWorkspaceEdit`  
 https://github.com/microsoft/vscode-languageserver-node/blob/d85f305752dd88e0607206ca70baf7bf76ae6f79/client/src/common/client.ts#L2214-L2243
 
-可以注意到從 check version 到真正 edit 之間並沒有 lock. 也就是別人也有機會改.
+可以注意到從 check version 到真正 edit 之間並沒有 lock, 也沒有機會對 Workspace.applyEdit 傳送 target version.
 
-```
-幫我看 gcl/vendor/vscode-languageserver-node/client
-我想知道 client 收到 server 要求 applyEdit 的時候, 如果裡面有指定版本, 會發生什麼事?
-```
-```
-因為 Workspace.applyEdit 並沒有傳入 version 的機制, 所以我也沒機會和 Workspace 表達 "如果版本變了就失敗"?
-```
-
-所以有幾種情形:
+Language client 收到 applyEdit 後 request 後對 document model 操作:
 - 編輯前檢查版本不符合
   - 失敗 (提示就算了)
 - 編輯前檢查版本符合
@@ -196,4 +189,13 @@ https://github.com/microsoft/vscode-languageserver-node/blob/d85f305752dd88e0607
     - 成功 (但這時內容變成什麼樣子??)
 
 
-  
+版本號會增加, 但不保證連續.  
+https://github.com/microsoft/language-server-protocol/blob/1291ed793f5ba4f9bb7ee50e4565034a7d9ec99c/_specifications/lsp/3.17/types/versionedTextDocumentIdentifier.md?plain=1#L10
+```
+	 * The version number of a document will increase after each change,
+	 * including undo/redo. The number doesn't need to be consecutive.
+```
+
+LSP spec 和 client 實作都沒有保證如果編輯成功的話, applyEdit 的 response 和 didChange 的 notification 哪個會先送出.
+
+
