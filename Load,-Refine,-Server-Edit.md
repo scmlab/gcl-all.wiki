@@ -183,3 +183,17 @@ https://github.com/microsoft/vscode-languageserver-node/blob/d85f305752dd88e0607
 ```
 因為 Workspace.applyEdit 並沒有傳入 version 的機制, 所以我也沒機會和 Workspace 表達 "如果版本變了就失敗"?
 ```
+
+所以有幾種情形:
+- 編輯前檢查版本不符合
+  - 失敗 (提示就算了)
+- 編輯前檢查版本符合
+  - 檢查到編輯中間沒有別人改
+    - 成功 (大部分應該是這個 happy path)
+    - 失敗 (計算出的編輯有誤才會這樣)
+  - 檢查到編輯中間有別人改
+    - 失敗 (提示就算了)
+    - 成功 (但這時內容變成什麼樣子??)
+
+
+  
