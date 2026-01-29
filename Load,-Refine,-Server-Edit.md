@@ -153,3 +153,12 @@ load 完成還要再提醒 trigger semanticTokens, 不然字的顏色不對.
 
 
 
+---
+
+還不清楚的問題:
+- vscode-languageclient 收到 server 對 version N 的 edit request, 能否確保對 workspace applyEdit 的版本也是 version N?
+
+
+---
+## vscode-languageclient 收到 server 對 version N 的 edit request, 能否確保對 workspace applyEdit 的版本也是 version N?
+
