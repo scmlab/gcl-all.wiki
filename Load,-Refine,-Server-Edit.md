@@ -162,3 +162,16 @@ load 完成還要再提醒 trigger semanticTokens, 不然字的顏色不對.
 ---
 ## vscode-languageclient 收到 server 對 version N 的 edit request, 能否確保對 workspace applyEdit 的版本也是 version N?
 
+server 可以對 client 發送 `workspace/applyEdit` request:  
+https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#workspace_applyEdit
+
+在 request 中的 `TextDocumentEdit` 可以指定 version:  
+https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#textDocumentEdit  
+https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#optionalVersionedTextDocumentIdentifier
+
+注意這邊的註解: The number doesn't need to be consecutive.
+
+```
+❯ 幫我看 gcl/vendor/vscode-languageserver-node/client
+  我想知道 client 收到 server 要求 applyEdit 的時候, 如果裡面有指定版本, 會發生什麼事?
+```
