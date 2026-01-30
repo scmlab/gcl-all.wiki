@@ -240,9 +240,7 @@ v20
 
 如果我在 server 端 load 時讀到的 VFS 是 v10  
 而我送去 client 時, 如果 client 是版本符合的能 edit 的 v10  
-則 server queue 裡必然沒有塞著 edit  
-有的話 client 不可能還停在 v10
-(這段不需要假設)
+則 server queue 裡必然沒有塞著 edit (有的話 client 不可能還停在 v10)
 
 VS Code client library 檢查完 v10  
 修改下去成功且 "假設" 檢查到修改之間沒有別人修改  
