@@ -220,23 +220,22 @@ v1
 
 v10
                             10
-   此時 load for v10 -> 檢查 server 也是 10
+    load ->
 
-     <- workspace/applyEdit v10 和一些 edits
+     <- workspace/applyEdit : v10 和一些 edits
 
    vscode client 檢查是 v10
-   happy path 沒人比我們早動
+   happy path 沒人同時修改
 
      didChange to v20 ->
      applyEdit v10 成功 ->
      (這兩個順序不明)     
 
-                      我們可以大膽假設 server 在 v10 後下一個比 v10 大的 didChange 就是我們要的?
 v20
 
 ```
 
-推理:
+推理: 下一個 didChange 就是我們想要的 didChange 嗎?
 
 如果我在 server 端 load 時讀到的 VFS 是 v10  
 而我送去 client 時, 如果 client 是版本符合的能 edit 的 v10  
