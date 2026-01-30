@@ -155,11 +155,6 @@ load 完成還要再提醒 trigger semanticTokens, 不然字的顏色不對.
 
 ---
 
-還不清楚的問題:
-- vscode-languageclient 收到 server 對 version N 的 edit request, 能否確保對 workspace applyEdit 的版本也是 version N?
-
-
----
 ## vscode-languageclient 收到 server 對 version N 的 edit request, 能否確保對 workspace applyEdit 的版本也是 version N?
 
 server 可以對 client 發送 `workspace/applyEdit` request:  
@@ -199,3 +194,44 @@ https://github.com/microsoft/language-server-protocol/blob/1291ed793f5ba4f9bb7ee
 LSP spec 和 client 實作都沒有保證如果編輯成功的話, applyEdit 的 response 和 didChange 的 notification 哪個會先送出.
 
 
+## 版本資訊
+
+LSP 的 `workspace/applyEdit` request 可以帶版本.
+
+vscode-languageclient 會在 apply 前檢查一下版本, 然後 apply.
+
+`workspace/applyEdit` 的 response body 沒有帶版本, 但是因為和 request 成對, 所以可以知道版本.
+
+`textDocument/didChange` notification 會帶修改後的版本. 不保證連號.
+
+## 對於自訂的 gcl load request, client 是否在發送前會幫我們先 sync ?
+
+spec 似乎沒有保證?
+
+說不定需要自己檢查/確定?
+
+或者不管我們就是用 server 有的那版來 load.
+
+##
+
+以 didOpen 和 didChange 的版本來看
+```
+v1
+
+v10
+                            10
+   此時 load for v10 -> 檢查 server 也是 10
+
+     <- workspace/applyEdit v10 和一些 edits
+
+   vscode client 檢查是 v10
+   happy path 沒人比我們早動
+
+     didChange to v20 ->
+     applyEdit v10 成功 ->
+     (這兩個順序不明)     
+
+                      我們可以大膽假設 server 在 v10 後下一個比 v10 大的 didChange 就是我們要的?
+v20
+
+```
