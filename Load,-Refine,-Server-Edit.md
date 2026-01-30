@@ -260,6 +260,10 @@ Claim: Server 送出指定版本號的 `workspace/applyEdit` request, 如果 cli
 
 如果在我們檢查版本號到 apply 成功之間都不會有別人改的話, 就是確定的.
 
+改文件應該有幾個步驟(某個順序): 改內容 / 改版本號 / 送event.
 
+我們假設在檢查版本到真正修改之間沒有人能改版本號.
+
+Claim: Server 在收到 v10 的 didChange 後, 送出 v10 的 applyEdit 給 client, 而 client 此時檢查版本必定至少已經 v10 了.
 
 
