@@ -235,3 +235,29 @@ v10
 v20
 
 ```
+
+推理:
+
+如果我在 server 端 load 時讀到的 VFS 是 v10  
+而我送去 client 時, 如果 client 是版本符合的能 edit 的 v10  
+則 server queue 裡必然沒有塞著 edit  
+有的話 client 不可能還停在 v10
+(這段不需要假設)
+
+VS Code client library 檢查完 v10  
+修改下去成功且 "假設" 檢查到修改之間沒有別人修改  
+那下一個塞進 queue 的 didChange 就會是我們想要的對 v10 的修改  
+不管它是 version 多少 (因為不見得連號)
+
+所以我們可以在 server edit 後的下一個 didChange 中讀取 VFS  
+將此時的檔案內容記住  
+
+我們等待 "對的 didChange" 和 "edit結果通知"
+兩個都要收到 不分順序
+湊齊後 edit 成功則 load, 失敗就通知(應該很少)
+
+
+
+
+
+
