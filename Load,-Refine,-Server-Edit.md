@@ -254,6 +254,11 @@ VS Code client library 檢查完 v10
 湊齊後 edit 成功則 load, 失敗就通知(應該很少)
 
 
+---
+
+Claim: Server 送出指定版本號的 `workspace/applyEdit` request, 如果 client 能成功 apply, 則 server 接下來收到的第一個 didChange 非常可能是屬於這個 edit 的.
+
+如果在我們檢查版本號到 apply 成功之間都不會有別人改的話, 就是確定的.
 
 
 
