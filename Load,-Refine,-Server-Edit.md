@@ -299,3 +299,9 @@ LSP server framework 會先把 VFS update 成 version N 的樣子
 的順序應該不影響
 
 
+怎樣才能讓下一個 didChange 不是我的?  
+edit 要在別人後面發生  
+那版本就會檢查不過
+
+
+
