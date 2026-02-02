@@ -42,6 +42,10 @@ interface VersionedTextDocumentIdentifier extends TextDocumentIdentifier {
 }
 ```
 
-## 
+從 spec 可得出, client 會送出版本一直增加的 didChange notification  
+我們可以以此為主軸 如同 clock 一般的存在  
+其餘的相對順序則需要從因果關係來推導
+
+
 
 
