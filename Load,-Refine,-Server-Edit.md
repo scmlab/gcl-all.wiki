@@ -305,3 +305,4 @@ edit 要在別人後面發生
 
 
 
+有沒有可能在 client 送出大於 version N 的 didChange notification 之後, 我在 client 端還能 check 到 document 是 version N ?
