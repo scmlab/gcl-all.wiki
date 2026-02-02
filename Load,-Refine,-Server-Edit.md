@@ -313,3 +313,65 @@ edit 要在別人後面發生
   2. extension 可以檢查到 textDocument.version 仍是 v10
   這兩件事情的順序有沒有可能 2 在 1 之後仍然發生?
 ```
+
+```
+  VS Code 源碼證實的順序
+
+  Renderer Process                    Extension Host Process
+        │                                     │
+        │  文件被修改 v10→v11                  │
+        │                                     │
+        │ ─── IPC 消息 ─────────────────────> │
+        │                                     │
+        │                           $acceptModelChanged() {
+        │                               │
+        │                               ├─ data.onEvents(events)
+        │                               │      │
+        │                               │      └─ this._versionId = e.versionId  // ← v11
+        │                               │
+        │                               └─ _onDidChangeDocument.fire(...)  // ← 事件觸發
+        │                           }
+        │                                     │
+        │                                     ▼
+        │                           你的 extension 收到事件
+        │                           此時 textDocument.version 已經是 v11
+```
+
+看這段  
+https://github.com/microsoft/vscode/blob/6e3bf5072fd9d74c54e44eeda37ba01ad09b5ee6/src/vs/workbench/api/common/extHostDocuments.ts#L187-L196
+
+```
+  完整流程
+
+  // extHostDocuments.ts L187
+  data.onEvents(events);              // ← 執行上面的代碼，_versionId 被更新
+
+  // extHostDocuments.ts L195
+  this._onDidChangeDocument.fire(...) // ← 之後才觸發事件
+
+  結論
+
+  是的，data.onEvents(events) 會先更新 _versionId，然後才 fire 事件。
+
+  所以當你的 extension 收到 onDidChangeTextDocument 事件時，textDocument.version 已經是新值了。
+
+✻ Baked for 35s
+
+❯ 所以 line 182 的 data 的 type 是?
+
+⏺ 從代碼來看：
+
+  // Line 182
+  const data = this._documentsAndEditors.getDocument(uri);
+
+  data 的類型是 ExtHostDocumentData
+
+  繼承關係：
+
+  ExtHostDocumentData extends MirrorTextModel
+
+  所以 data.onEvents(events) 調用的是從 MirrorTextModel 繼承來的 onEvents 方法，裡面會執行：
+
+  this._versionId = e.versionId;
+```
+
