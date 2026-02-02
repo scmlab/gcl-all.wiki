@@ -20,7 +20,7 @@ server 收到後, handler parse VFS 讀出來的 source
 在 edit request 的 callback 中會被告知成功失敗  
 但即便被告知成功  
 此時從 VFS 中也讀不出新的被 edit 過的 source  
-因為能更新 VFS 的 didChange 還 queue 著 (見 [[LSP]])
+因為能更新 VFS 的 didChange 還 queue 著 (見 [[LSP: spec and implementation]])
 
 ---
 
@@ -266,4 +266,26 @@ Claim: Server 送出指定版本號的 `workspace/applyEdit` request, 如果 cli
 
 Claim: Server 在收到 v10 的 didChange 後, 送出 v10 的 applyEdit 給 client, 而 client 此時檢查版本必定至少已經 v10 了.
 
+---
 
+從 server 的 single thread 架構來看  
+即便我們的 handler 還在處理中  
+client 端也會一直送 message 過來  
+我們用 "handler 處理到 version N 的 didChange" 為順序  
+LSP server framework 會先把 VFS update 成 version N 的樣子  
+接著再呼叫我們的 handler
+
+```
+(文件變成 v10)
+送出 didChange v10
+                             收到 didChange v10
+
+                             讀到 v10
+                             送出 applyEdit v10
+1 收到 applyEdit v10
+2 檢查 document 仍是 v10
+3 edit            (2 3 不是 atomic, 有點不好)
+(文件變成 v20)
+送出 didChange v20
+
+```
