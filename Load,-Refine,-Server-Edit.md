@@ -289,3 +289,13 @@ LSP server framework 會先把 VFS update 成 version N 的樣子
 送出 didChange v20
 
 ```
+如果 didChange v10 的下一個 didChange message 不是屬於 v10 edit 的  
+那會產生矛盾: 找不到插入步驟 123 的地方
+
+又  
+(文件變成 v10)  
+以及  
+送出 didChange v10  
+的順序應該不影響
+
+
