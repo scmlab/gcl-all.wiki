@@ -26,8 +26,8 @@ Server framework 用此來更新 VFS 的內容
 ## 順序
 
 LSP spec 沒有完全保證 request / response / notification 之間的順序  
-實作也沒有
-(沒有仔細探索的是在 client middleware 製造 message order 的作法)
+實作也沒有  
+(我們還沒有探索如何在 client middleware 製造 message order 的作法)
 
 LSP 保障版本必定增加, 但不保證一次加一:
 ```
