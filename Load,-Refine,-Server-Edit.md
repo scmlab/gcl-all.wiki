@@ -306,3 +306,10 @@ edit 要在別人後面發生
 
 
 有沒有可能在 client 送出大於 version N 的 didChange notification 之後, 我在 client 端還能 check 到 document 是 version N ?
+```
+❯ 幫我看 gcl/vendor/vscode-languageserver-node/
+  我想知道我寫 extension 時
+  1. 送出 v10 的 didChange notification
+  2. extension 可以檢查到 textDocument.version 仍是 v10
+  這兩件事情的順序有沒有可能 2 在 1 之後仍然發生?
+```
