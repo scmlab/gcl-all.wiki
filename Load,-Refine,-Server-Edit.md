@@ -375,3 +375,63 @@ https://github.com/microsoft/vscode/blob/6e3bf5072fd9d74c54e44eeda37ba01ad09b5ee
   this._versionId = e.versionId;
 ```
 
+---
+現在我們有 "下一個 didChange" 的理論在. 那實作呢?
+
+"edit request 後, onDidChange 和 response 不知道哪個會先來"
+
+稱為 E1 DC1 R1
+
+如果 server 送出 E1 後, DC1 先來, R1 還沒來, 有沒有可能另一個需要捕捉的 DC2 又來?
+
+需要捕捉的 DC2 需要一個 server side E2. 這會在 R1 回來前的什麼場景出現?
+
+```
+      <- E1
+DC1 -> 
+      <- E2
+R1  ->
+```
+
+或者先假設沒有. 但是有警告機制.  
+也就是我們只放一組等待, 如果前一組還沒解決, 又有人要放新的一組的話就跳 error.  
+反正編輯器場景還可以忍受.  
+這樣設計可以比較簡單. 不做一個 queue of 等待.
+
+那等待的東西裡面要不要放 DC1 後的內容呢?
+```
+       <- E1
+DC1 ->
+DC2 ->
+R1  ->
+          triggered
+```
+還是放好了.
+但是這樣我對著 DC1 後的樣子做, 時間上比 DC2 晚, 會不會對 DC2 不好?
+
+
+---
+或者我直接對著 DC1 比較是不是 E1 造成的? 完全忽視 R1 ?
+
+```
+❯ 和我討論作法
+  我要從 language server side 發送指定版本號的 workspace/applyEdit request 給 client
+  會有 client 回來的 edit response 和 onDidChange notification
+  但是這兩個 message 的順序不能保證
+
+  我知道如果 edit 成功, 則我發完 request 後的下一個 onDidChange 一定是我的 edit 造成的.
+  但是如果失敗則不是.
+
+  我打算忽視告訴我 edit 成功失敗的 reponse,
+  取而代之的作法是: 紀錄 edit request, 和接下來的 onDidChange 比對.
+  如果比對成功就當作 edit 成功.
+
+  你覺得這個作法可行嗎?
+```
+
+
+
+
+
+
+
