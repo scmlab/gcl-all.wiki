@@ -84,8 +84,31 @@ Server 送出 workspace/applyEdit request
 ```
 
 如果 edit response 晚發生, 在那個時間點做處理會比較難以想像.
-所以這邊推導出一個 statement:  
-如果 edit request 指定版本, 且 edit 成功, 則下一個處理到的 didChange 就必定是屬於這個 edit 的.
 
+## Server edit 的 property
 
+我們推論系統有以下的 property:
 
+如果 edit request 指定版本, 且 edit 成功, 則下一個處理到的 didChange 就是(*)屬於這個 edit 的.
+
+假設現在 server VFS 的 version 是 v10.
+
+下一個 didChange 的 version 不會小於 10, 因為
+1. 要處理完 v10 的 message VFS 才會是 v10
+2. didChange 的 version 是嚴格遞增的
+
+下一個 didChange 不會是別的 edit 造成的, 因為
+1. client 端版本先改才會送 didChange (從實作看)
+2. workspace/applyEdit 指定版號, client 會先檢查版本相等才修改 (從實作看, spec 也是)
+3. 如果編輯要能成功, 必須要在版本修改前發生
+
+此處我們假設:
+- 假設檢查版本和發出修改之間沒有別人發出修改 (實作限制)
+- 發出修改 / 版本號增加 / 發出 didChange 的順序和沒有人插隊 (沒有想更仔細)
+
+藉由這個 property, 我們可以儘早結束一個 editing cycle, 讓後面的 response / didChange 邏輯可以確定地處理.
+
+response 先來: 很快知道成敗(並紀錄)
+didChange 先來: 比對改過的 VFS 和我們預先計算的檔案內容來判斷成敗
+
+也就是我們不用擔心 response 很晚來. 我們建立了很快就知道成敗的方法.
