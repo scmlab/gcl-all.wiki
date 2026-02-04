@@ -63,7 +63,7 @@ Server 送出 workspace/applyEdit request
 也就是說 可能是這樣  
 ```
     <- edit request
--> edit response
+-> edit response *
 -> didChange v10
 -> didChange v20
 ```
@@ -71,7 +71,7 @@ Server 送出 workspace/applyEdit request
 ```
     <- edit request
 -> didChange v10
--> edit response
+-> edit response *
 -> didChange v20
 ```
 甚至可能是這樣
@@ -79,7 +79,7 @@ Server 送出 workspace/applyEdit request
     <- edit request
 -> didChange v10
 -> didChange v20
--> edit response
+-> edit response *
 ```
 
 如果 edit response 晚發生, 在那個時間點做處理會比較難以想像.
