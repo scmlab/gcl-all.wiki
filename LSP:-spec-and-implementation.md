@@ -107,7 +107,7 @@ Server 送出 workspace/applyEdit request
 
 藉由這個 property, 我們可以儘早結束一個 editing cycle, 讓後面的 response / didChange 邏輯可以確定地處理.
 
-response 先來: 很快知道成敗(並紀錄)
+response 先來: 很快知道成敗(並紀錄)  
 didChange 先來: 比對改過的 VFS 和我們預先計算的檔案內容來判斷成敗
 
 也就是我們不用擔心 response 很晚來. 我們建立了很快就知道成敗的方法.
