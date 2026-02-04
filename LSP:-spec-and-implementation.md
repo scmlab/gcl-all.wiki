@@ -1,7 +1,6 @@
 ## 現實
-
-我們並不是活在真空中  
-LSP protocol 在 client server 端各有 framework
+ 
+LSP protocol 在 client server 端各有 framework  
 我們先接受 LSP 規範的限制  
 也要接受 VS Code core API / vscode-languageclient / Haskell LSP server 實作的限制
 
