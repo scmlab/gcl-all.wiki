@@ -111,3 +111,49 @@ response 先來: 很快知道成敗(並紀錄)
 didChange 先來: 比對改過的 VFS 和我們預先計算的檔案內容來判斷成敗
 
 也就是我們不用擔心 response 很晚來. 我們建立了很快就知道成敗的方法.
+
+## Optimistic
+
+對於 load 來說, 把 `?` edit 成 `[! !]` 後再拿著 source load 就好, 沒有什麼處理一半的 state 要保留到修改後的 load.
+
+對於 refine 來說, 中斷要再接下去做比較麻煩.
+
+一種作法是:
+server 端直接假設 edit 成功  
+用成功的路線繼續算出新的 FileState  
+但另存在 memory  
+原來的 state 先不動  
+等到緊接的 edit response 或 update 來知道真的成功時再取代 或知道失敗則拋棄  
+這個等待時間應該非常短
+且不依賴使用者的下一次 input
+
+## onDidChange
+
+魔王還是 didChange 的邏輯
+
+檔案本來有 ABC 三塊
+```
+A
+B
+C
+```
+從 B 換成 B' 時  
+A 裡面的東西不動
+C 裡面的東西的位置都要調整
+而和 B 交疊的東西都被丟掉不能再用
+
+那這和 Load / Refine 怎麼搭配呢?
+
+新的想法:  
+Load / Refine 會根據編輯成功的樣子算出一整份新的 FileState 先放在旁邊  
+如果確知編輯失敗就丟掉  
+如果確知編輯成功 就在屬於自己的那個 didChange 中把 FileState 拿起來 並且不做 didChange
+
+所以不再需要 editVersion  
+因為 editVersion 只是用來判斷收到 didChange 時要不要調整  
+(或者本來也只需要 isNew 一個 flag 貼在上面就好 不用到 integer?)
+
+   
+
+
+
