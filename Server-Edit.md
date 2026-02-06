@@ -76,7 +76,7 @@ data PendingEdit = PendingEdit
 
 ### 設計的缺點
 
--  client (VS Code) 把一個 server edit request 中的多個 edit 的結果在一個 didChange 送回來, 如果不是這樣則整個設計不成立.
+- 這邊假設 client (VS Code) 會把一個 server edit request 中的多個 edit 的結果在一個 didChange 送回來, 如果不是這樣則整個設計不成立.
   - 如果真的遇到壞的狀況, 最差我們可以把多個 edit 區塊合一.
 
 ### workspace/applyEdit 的 sample request
