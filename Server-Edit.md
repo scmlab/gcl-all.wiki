@@ -1,3 +1,5 @@
+我將進行以下的改動:
+
 Server 送出 workspace/applyEdit 時, 將指定目前的 VFS 版本, 強制 client 只有在相同版本時才進行編輯.
 
 Server 將在送出 edit request 後的下一個 didChange 中, 用內容比對直接判斷 edit 是否生效, 不等待也不使用 edit response.
@@ -74,7 +76,8 @@ data PendingEdit = PendingEdit
 
 ### 設計的缺點
 
-- 目前 client (VS Code) 把一個 server edit request 的結果在一個 didChange 送回來, 如果不是這樣則整個設計不成立.
+-  client (VS Code) 把一個 server edit request 中的多個 edit 的結果在一個 didChange 送回來, 如果不是這樣則整個設計不成立.
+  - 如果真的遇到壞的狀況, 最差我們可以把多個 edit 區塊合一.
 
 ### workspace/applyEdit 的 sample request
 
