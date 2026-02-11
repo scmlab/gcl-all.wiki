@@ -1,5 +1,3 @@
-我將進行以下的改動:
-
 Server 送出 workspace/applyEdit 時, 將指定目前的 VFS 版本, 強制 client 只有在相同版本時才進行編輯.
 
 Server 將在送出 edit request 後的下一個 didChange 中, 用內容比對直接判斷 edit 是否生效, 不等待也不使用 edit response.
