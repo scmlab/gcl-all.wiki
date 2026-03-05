@@ -1,4 +1,4 @@
-Load 和 Refine 會在 server 端引發 source code 的 edit.
+Load 和 Refine 會在 server 端引發 source code 的 editing.
 
 我們採取的策略是: server 計算出想要的 edits (範圍以及新內容), 計算出新的 source, 並根據新 source 算出對應的新 state.
 
