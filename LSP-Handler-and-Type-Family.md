@@ -45,3 +45,17 @@ type family MessageResult (m ::  Method f t) where
   ...
   MessageResult (Method_CustomMethod s) = Aeson.Value
 ```
+
+---
+
+lsp-types-2.3.0.1/src/Language/LSP/Protocol/Message/Types.hs
+```Haskell
+-- | Typed request message, containing the correct parameter payload.
+data TRequestMessage (m :: Method f Request) = TRequestMessage
+  { _jsonrpc :: Text
+  , _id :: LspId m
+  , _method :: SMethod m
+  , _params :: MessageParams m
+  }
+  deriving stock (Generic)
+```
