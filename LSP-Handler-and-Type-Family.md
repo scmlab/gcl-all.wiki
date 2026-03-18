@@ -28,6 +28,7 @@ data Method f t where
   Method_TextDocumentTypeDefinition :: Method MM.ClientToServer MM.Request
   Method_WorkspaceWorkspaceFolders :: Method MM.ServerToClient MM.Request
   ...
+  Method_CustomMethod :: GHC.TypeLits.Symbol -> Method f t
 ```
 
 而 MessageResult 也是 type family, 用 method 決定 result type.  
@@ -42,4 +43,5 @@ type family MessageResult (m ::  Method f t) where
   MessageResult Method_WorkspaceConfiguration = [Data.Aeson.Value]
   MessageResult Method_TextDocumentDocumentColor = [Language.LSP.Protocol.Internal.Types.ColorInformation.ColorInformation]
   ...
+  Method_CustomMethod :: GHC.TypeLits.Symbol -> Method f t
 ```
