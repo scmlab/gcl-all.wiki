@@ -69,6 +69,14 @@ data TResponseError (m :: Method f Request) = TResponseError
 
 lsp-types-2.3.0.1/generated/Language/LSP/Protocol/Internal/Method.hs
 ```Haskell
+-- | A singleton type for 'Method'.
+type SMethod :: forall f t . Method f t -> Kind.Type
+data SMethod m where
+  SMethod_TextDocumentImplementation :: SMethod Method_TextDocumentImplementation
+  SMethod_TextDocumentTypeDefinition :: SMethod Method_TextDocumentTypeDefinition
+  ...
+  SMethod_CustomMethod :: forall s . GHC.TypeLits.KnownSymbol s => Data.Proxy.Proxy s -> SMethod (Method_CustomMethod s)
+
 -- | Maps a LSP method to its parameter type.
 type MessageParams :: forall f t . Method f t -> Kind.Type
 type family MessageParams (m ::  Method f t) where
