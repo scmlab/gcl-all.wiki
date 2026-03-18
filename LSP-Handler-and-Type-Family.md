@@ -18,7 +18,7 @@ type family Handler (f :: Type -> Type) (m :: Method from t) = (result :: Type) 
 這邊類似用 value level 的 case 來決定 Handler 的形狀, 不過是在 type level 做.  
 如果是 Request, 則會有個 `(Either (TResponseError m) (MessageResult m)` 的 "responder" (callback / CPS). 是 Notification 則沒有.
 
-每個 Method 是 from client 還是 from server, 是 Request 還是 Notification:
+每個 Method 是 from client 還是 from server, 是 Request 還是 Notification:  
 lsp-types-2.3.0.1/generated/Language/LSP/Protocol/Internal/Method.hs
 ```Haskell
 -- | A type representing a LSP method (or class of methods), intended to be used mostly at the type level.
