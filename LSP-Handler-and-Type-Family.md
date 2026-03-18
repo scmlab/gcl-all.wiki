@@ -43,5 +43,5 @@ type family MessageResult (m ::  Method f t) where
   MessageResult Method_WorkspaceConfiguration = [Data.Aeson.Value]
   MessageResult Method_TextDocumentDocumentColor = [Language.LSP.Protocol.Internal.Types.ColorInformation.ColorInformation]
   ...
-  Method_CustomMethod :: GHC.TypeLits.Symbol -> Method f t
+  MessageResult (Method_CustomMethod s) = Aeson.Value
 ```
