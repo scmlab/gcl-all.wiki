@@ -6,7 +6,7 @@ Haskell LSP 這邊使用了 type family, 讓 Handler 的 type 由 method 來決�
 
 
 lsp-2.7.0.1/src/Language/LSP/Server/Core.hs
-```
+```Haskell
 {- | The type of a handler that handles requests and notifications coming in
  from the server or client
 -}
@@ -20,7 +20,7 @@ type family Handler (f :: Type -> Type) (m :: Method from t) = (result :: Type) 
 
 而 MessageResult 也是 type family, 用 method 決定 result type.  
 從 method 到 result 定義表格是 codegen 的: lsp-types-2.3.0.1/generated/Language/LSP/Protocol/Internal/Method.hs
-```
+```Haskell
 -- | Maps a LSP method to its result type.
 type MessageResult :: forall f t . Method f t -> Kind.Type
 type family MessageResult (m ::  Method f t) where
@@ -29,4 +29,5 @@ type family MessageResult (m ::  Method f t) where
   MessageResult Method_WorkspaceWorkspaceFolders = ([Language.LSP.Protocol.Internal.Types.WorkspaceFolder.WorkspaceFolder] Language.LSP.Protocol.Types.Common.|? Language.LSP.Protocol.Types.Common.Null)
   MessageResult Method_WorkspaceConfiguration = [Data.Aeson.Value]
   MessageResult Method_TextDocumentDocumentColor = [Language.LSP.Protocol.Internal.Types.ColorInformation.ColorInformation]
+  ...
 ```
