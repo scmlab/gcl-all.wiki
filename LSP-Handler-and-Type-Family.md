@@ -66,3 +66,15 @@ data TResponseError (m :: Method f Request) = TResponseError
   }
   deriving stock (Generic)
 ```
+
+lsp-types-2.3.0.1/generated/Language/LSP/Protocol/Internal/Method.hs
+```Haskell
+-- | Maps a LSP method to its parameter type.
+type MessageParams :: forall f t . Method f t -> Kind.Type
+type family MessageParams (m ::  Method f t) where
+  MessageParams Method_TextDocumentImplementation = Language.LSP.Protocol.Internal.Types.ImplementationParams.ImplementationParams
+  MessageParams Method_TextDocumentTypeDefinition = Language.LSP.Protocol.Internal.Types.TypeDefinitionParams.TypeDefinitionParams
+  MessageParams Method_WorkspaceWorkspaceFolders = Maybe Data.Void.Void
+  ...
+  MessageParams (Method_CustomMethod s) = Aeson.Value
+```
