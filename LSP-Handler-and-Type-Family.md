@@ -16,7 +16,7 @@ type family Handler (f :: Type -> Type) (m :: Method from t) = (result :: Type) 
 ```
 
 這邊類似用 value level 的 case 來決定 Handler 的形狀, 不過是在 type level 做.  
-如果是 Request, 則會有個 `(Either (TResponseError m) (MessageResult m)` 的 "responder" (callback / continuation). 是 Notification 則沒有.
+如果是 Request, 則會有個 `(Either (TResponseError m) (MessageResult m)` 的 "responder" (callback / CPS). 是 Notification 則沒有.
 
 而 MessageResult 也是 type family, 用 method 決定 result type.  
 從 method 到 result 定義表格是 codegen 的: lsp-types-2.3.0.1/generated/Language/LSP/Protocol/Internal/Method.hs
