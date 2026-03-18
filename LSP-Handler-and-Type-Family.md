@@ -58,4 +58,11 @@ data TRequestMessage (m :: Method f Request) = TRequestMessage
   , _params :: MessageParams m
   }
   deriving stock (Generic)
+
+data TResponseError (m :: Method f Request) = TResponseError
+  { _code :: LSPErrorCodes |? ErrorCodes
+  , _message :: Text
+  , _xdata :: Maybe (ErrorData m)
+  }
+  deriving stock (Generic)
 ```
