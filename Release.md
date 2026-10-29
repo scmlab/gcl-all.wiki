@@ -63,4 +63,26 @@ Tag 指向 commit，不隸屬任何 branch。這個流程選擇在已納入 main
 - 4 份平台對應的 VSIX：Linux x64、Linux arm64、macOS arm64、Windows x64。
 - 4 份對應平台的 backend binary 壓縮檔。
 
-目前 workflow 會自動發布 GitHub Release，沒有自動發布到 VS Code Marketplace 的步驟。
+目前 workflow 只自動發布 GitHub Release；VS Code Marketplace 由維護者依下一節手動更新。
+
+## 7. 手動更新 VS Code Marketplace
+
+從 GitHub Release 的 `v0.0.4` 下載以下四個平台的 VSIX：
+
+| 平台 | 檔案 |
+| --- | --- |
+| Linux x64 | `gcl-vscode-linux-x64.vsix` |
+| Linux arm64 | `gcl-vscode-linux-arm64.vsix` |
+| macOS arm64 | `gcl-vscode-darwin-arm64.vsix` |
+| Windows x64 | `gcl-vscode-win32-x64.vsix` |
+
+接著由具有 `scmlab` publisher 發布權限的維護者操作：
+
+1. 開啟 [scmlab publisher 管理頁](https://marketplace.visualstudio.com/manage/publishers/scmlab) 並登入。
+2. 在 extension 清單中找到 `gcl-vscode`。
+3. 點選該 extension 旁的 `...`（`More Actions...`），再選 `Update`。
+4. 選取其中一個平台的 `.vsix`，依畫面完成上傳，並確認該檔案通過 Marketplace 驗證。
+5. 重複 `More Actions...` → `Update`，逐一上傳其餘平台的 `.vsix`，直到四個檔案全部完成。
+6. 確認 Marketplace 上的 `0.0.4` 已包含上述四個平台，且沒有驗證失敗的套件。
+
+四個 VSIX 都使用相同的 extension version `0.0.4`，各自包含 CI 打包時指定的 target platform，全部上傳到同一個 `gcl-vscode` extension。VS Code 會依執行 extension 的平台選擇對應套件。[官方 platform-specific extensions 說明](https://code.visualstudio.com/api/working-with-extensions/publishing-extension#platform-specific-extensions)
