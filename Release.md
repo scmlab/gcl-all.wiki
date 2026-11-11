@@ -86,3 +86,80 @@ Tag 指向 commit，不隸屬任何 branch。這個流程選擇在已納入 main
 6. 確認 Marketplace 上的 `0.0.4` 已包含上述四個平台，且沒有驗證失敗的套件。
 
 四個 VSIX 都使用相同的 extension version `0.0.4`，各自包含 CI 打包時指定的 target platform，全部上傳到同一個 `gcl-vscode` extension。VS Code 會依執行 extension 的平台選擇對應套件。[官方 platform-specific extensions 說明](https://code.visualstudio.com/api/working-with-extensions/publishing-extension#platform-specific-extensions)
+
+<br>
+<br>
+<br>
+<br>
+
+## 在自己的 fork repo 驅動 build 並下載測試
+
+這個流程用來測試尚未 merge 的 branch。將 branch 推送到自己的 `origin`，再手動執行 `Build native`，從該次 run 下載平台對應的 VSIX。測試用 build 不需要更新 extension version 或建立 release tag。
+
+以下以 fork `YOUR_GITHUB_USER/gcl-all`、branch `my-test-branch` 為例；請替換成自己的 GitHub 帳號與待測 branch 名稱。
+
+### 1. 準備 fork 與待測 branch
+
+1. 到自己的 fork repo 開啟 **Actions**。第一次使用時，依頁面提示啟用 fork 的 workflows。
+2. 確認 fork 的 default branch（通常是 `main`）已包含 `.github/workflows/build-native.yml`，且有 `workflow_dispatch` trigger；待測 branch 也要有這份 workflow。若缺少，先同步 upstream 的 workflow 更新。[GitHub 手動執行 workflow 說明](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)
+3. 將待測修改 commit，並把 branch 推送到 `origin`：
+
+```bash
+git push -u origin my-test-branch
+```
+
+GitHub Actions 只會取得已推送的 commit；local working tree 與 staging area 的修改不會進入 build。單純 push branch 不會觸發目前的 `Build native`，還需要下一步的手動操作。
+
+### 2. 在自己的 fork 手動觸發 build
+
+1. 開啟 `https://github.com/YOUR_GITHUB_USER/gcl-all/actions`，確認目前位於自己的 fork。
+2. 在左側選擇 **Build native**。
+3. 點 **Run workflow**，在 branch 選單選擇 `my-test-branch`，再按 **Run workflow**。
+4. 開啟新產生的 run，確認 branch 與 commit 是本次要測試的版本。
+
+目前一次會建置 Linux x64、Linux arm64、macOS arm64、Windows x64 四個平台。以 branch 手動執行時，`Publish GitHub Release` job 顯示 `skipped` 是預期結果；VSIX 會放在 Actions artifacts。
+
+也可以使用 GitHub CLI。首次使用先執行 `gh auth login`，登入後以 `-R` 明確指定自己的 fork：
+
+```bash
+gh workflow run build-native.yml \
+  -R YOUR_GITHUB_USER/gcl-all --ref my-test-branch
+
+gh run list -R YOUR_GITHUB_USER/gcl-all \
+  --workflow build-native.yml --branch my-test-branch --limit 5
+```
+
+### 3. 手動下載測試用 VSIX
+
+1. 確認目標平台 job 的 **Build VSIX** 與 **Upload VSIX artifact** steps 都已成功。
+2. 回到該次 run 的摘要頁，在 **Artifacts** 區塊下載對應套件：
+
+| 平台 | Artifact 名稱 | 解壓後的 VSIX |
+| --- | --- | --- |
+| Linux x64 | `gcl-vscode-linux-x64` | `gcl-vscode-linux-x64.vsix` |
+| Linux arm64 | `gcl-vscode-linux-arm64` | `gcl-vscode-linux-arm64.vsix` |
+| macOS arm64 | `gcl-vscode-darwin-arm64` | `gcl-vscode-darwin-arm64.vsix` |
+| Windows x64 | `gcl-vscode-win32-x64` | `gcl-vscode-win32-x64.vsix` |
+
+下載 Actions artifact 需要登入 GitHub，且具有該 repo 的 read access；public repo 也需要登入。[GitHub artifact 下載說明](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts)
+
+從瀏覽器下載的 artifact 是 ZIP，先解壓取得 `.vsix`；`.vsix` 本身不用解壓。即使其他平台失敗或被取消，只要目標平台已成功上傳 artifact，仍可下載該產物。
+
+若使用 CLI，將 `RUN_ID` 換成這次 run 的 ID。以下下載 Windows x64 套件；其他平台請依上表替換 artifact 名稱：
+
+```bash
+gh run download RUN_ID -R YOUR_GITHUB_USER/gcl-all \
+  -n gcl-vscode-win32-x64 -D artifacts/windows
+```
+
+`-n` 指定要下載的 artifact；`-D artifacts/windows` 指定本機下載目錄，目錄名稱與套件的平台或架構無關。`gh run download` 會解開 artifact 的外層 ZIP，在該目錄取得 `.vsix`。若省略 `-D`，只下載一個 artifact 時，內容會解壓到目前目錄。
+
+### 4. 在目標平台安裝並測試
+
+1. 在目標電腦的 VS Code 執行 **Extensions: Install from VSIX...**，選擇下載的 `.vsix`。套件平台與架構需對應該 VS Code extension host。
+2. 若 `gcl-vscode.gclPath` 或 `gcl-vscode.SMTProverPath` 有自訂值，將其清空，讓 extension 使用這次 VSIX 內附的 GCL backend 與 Z3。
+3. 執行 **Developer: Reload Window**。
+4. 使用目標電腦的本機資料夾開啟 `.gcl`，執行 **GCL: Reload** 與該 branch 要驗證的操作。測 Windows 時，使用 Windows 本機的 VS Code extension host；若連到 WSL 或 Dev Container，執行環境會不同。
+5. 檢查 **Output → GCL LSP Server**，並記錄 run 的 commit、測試平台與結果。
+
+VSIX 手動安裝方式另見 [VS Code 官方說明](https://code.visualstudio.com/docs/configure/extensions/extension-marketplace#install-from-a-vsix)。
